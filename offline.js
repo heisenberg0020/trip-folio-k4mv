@@ -1,8 +1,8 @@
 const scope = self.registration.scope;
 const shell = new URL('trip.html', scope).href;
-const launcher = new URL('unlock.js?v=offline4', scope).href;
-const map = new URL('map-r4.bin', scope).href;
-const cacheName = 'trip-folio-k4mv-offline-v4';
+const launcher = new URL('unlock.js?v=offline5', scope).href;
+const map = new URL('map-r5.bin', scope).href;
+const cacheName = 'trip-folio-k4mv-offline-v5';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -14,7 +14,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    await Promise.all(['trip-folio-k4mv-offline-v1', 'trip-folio-k4mv-offline-v2', 'trip-folio-k4mv-offline-v3'].map(key => caches.delete(key)));
+    await Promise.all(['trip-folio-k4mv-offline-v1', 'trip-folio-k4mv-offline-v2', 'trip-folio-k4mv-offline-v3', 'trip-folio-k4mv-offline-v4'].map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
