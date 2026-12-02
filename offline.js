@@ -1,8 +1,8 @@
 const scope = self.registration.scope;
-const shell = new URL('open.html', scope).href;
-const launcher = new URL('unlock.js?v=offline2', scope).href;
-const map = new URL('map-r2.bin', scope).href;
-const cacheName = 'trip-folio-k4mv-offline-v2';
+const shell = new URL('day29.html', scope).href;
+const launcher = new URL('unlock.js?v=offline3', scope).href;
+const map = new URL('map-r3.bin', scope).href;
+const cacheName = 'trip-folio-k4mv-offline-v3';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -14,7 +14,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    await caches.delete('trip-folio-k4mv-offline-v1');
+    await Promise.all(['trip-folio-k4mv-offline-v1', 'trip-folio-k4mv-offline-v2'].map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   const entry = request.mode === 'navigate' &&
-    [scope, new URL('index.html', scope).href, shell].includes(url.origin + url.pathname);
+    [scope, new URL('index.html', scope).href, new URL('open.html', scope).href, shell].includes(url.origin + url.pathname);
   const key = entry ? shell : url.href;
   if (![shell, launcher, map].includes(key)) return;
   event.respondWith((async () => {

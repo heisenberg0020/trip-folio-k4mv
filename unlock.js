@@ -2,7 +2,7 @@ const form = document.querySelector('#unlock');
 const field = document.querySelector('#pass');
 const button = form.querySelector('button');
 const notice = document.querySelector('#notice');
-const cacheName = 'trip-folio-k4mv-offline-v2';
+const cacheName = 'trip-folio-k4mv-offline-v3';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./offline.js').catch(() => {});
 }
@@ -17,7 +17,7 @@ form.addEventListener('submit', async event => {
     if (!window.crypto?.subtle) throw new Error('请用微信右上角菜单在 Safari 中打开此链接。');
     if (!packed) {
       button.textContent = '正在读取地图（约 8 MB）…';
-      const response = await fetch('./map-r2.bin');
+      const response = await fetch('./map-r3.bin');
       if (!response.ok) throw new Error('地图下载失败，请稍后重试。');
       packed = new Uint8Array(await response.arrayBuffer());
     }
@@ -34,7 +34,7 @@ form.addEventListener('submit', async event => {
     try {
       if ('serviceWorker' in navigator && 'caches' in window) {
         const cache = await caches.open(cacheName);
-        const key = new URL('./map-r2.bin', location.href).href;
+        const key = new URL('./map-r3.bin', location.href).href;
         if (!(await cache.match(key))) await cache.put(key, new Response(packed));
       }
     } catch { /* Reading the map also works when storage is unavailable. */ }
