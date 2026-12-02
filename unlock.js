@@ -2,6 +2,10 @@ const form = document.querySelector('#unlock');
 const field = document.querySelector('#pass');
 const button = form.querySelector('button');
 const notice = document.querySelector('#notice');
+const cacheName = 'trip-folio-k4mv-offline-v1';
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./offline.js').catch(() => {});
+}
 let packed;
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -12,6 +16,7 @@ form.addEventListener('submit', async event => {
   try {
     if (!window.crypto?.subtle) throw new Error('请用微信右上角菜单在 Safari 中打开此链接。');
     if (!packed) {
+      button.textContent = '正在读取地图（约 8 MB）…';
       const response = await fetch('./map.bin');
       if (!response.ok) throw new Error('地图下载失败，请稍后重试。');
       packed = new Uint8Array(await response.arrayBuffer());
@@ -25,6 +30,14 @@ form.addEventListener('submit', async event => {
       field.select();
       throw new Error('密码不正确，请重新输入。');
     }
+    // Only the encrypted bundle is retained. Each new visit still requires the password.
+    try {
+      if ('serviceWorker' in navigator && 'caches' in window) {
+        const cache = await caches.open(cacheName);
+        const key = new URL('./map.bin', location.href).href;
+        if (!(await cache.match(key))) await cache.put(key, new Response(packed));
+      }
+    } catch { /* Reading the map also works when storage is unavailable. */ }
     field.value = '';
     document.open();
     document.write(new TextDecoder().decode(decoded));
